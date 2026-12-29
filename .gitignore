@@ -38,3 +38,52 @@ luac.out
 *.i*86
 *.x86_64
 *.hex
+
+# Compiled book & audio outputs
+books/*/dist/
+dist/
+build/
+*.epub
+*.mobi
+*.azw3
+*.m4b
+*.mp3
+
+# Keep companion PDFs in assets/audio, ignore generated build PDFs
+books/*/dist/**/*.pdf
+
+# Large uncompressed studio audio (store in Cloudflare R2 / cloud backup instead of Git)
+books/*/audio/raw/*.wav
+books/*/audio/raw/*.aiff
+books/*/audio/raw/*.flac
+*.pkf
+*.reapeaks
+
+# Temporary Pandoc, EPUBCheck & FFmpeg files
+*.tmp
+*.temp
+*.log
+chapters.txt
+ffmetadata.txt
+
+# Secrets & API credentials (Cloudflare R2, Resend, etc.)
+.env
+.env.*
+*.pem
+*.key
+
+# Python build environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
