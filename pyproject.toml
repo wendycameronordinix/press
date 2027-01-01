@@ -1,0 +1,34 @@
+[project]
+name = "ordinix-press"
+version = "0.1.0"
+description = "Multi-format digital publishing pipeline for Ordinix"
+requires-python = ">=3.11"
+dependencies = [
+    "pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+audio = [
+    "kokoro-onnx>=0.4.0",
+    "soundfile>=0.12.0",
+    "numpy>=1.26.0",
+    "openai>=1.50.0",
+]
+dev = [
+    "flake8>=7.0.0",
+    "flake8-pyproject>=1.2.3",
+    "pytest>=8.0.0",
+]
+
+[tool.flake8]
+max-line-length = 110
+exclude = [".git", "__pycache__", ".build", "dist", ".venv"]
+extend-ignore = ["E203", "W503"]
+
+[tool.pytest.ini_options]
+pythonpath = ["scripts"]
+testpaths = ["tests"]
+addopts = "-v"
+
+[tool.setuptools]
+py-modules = []
