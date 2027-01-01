@@ -1,0 +1,16 @@
+slug: demo
+cover_prefix: evolve-or-die
+title: "Evolve or Die: The Architecture of Cooperation"
+subtitle: "Untangling Monolithic Systems and Operating Models"
+author: "Wendy Cameron"
+publisher: "Ordinix Limited"
+language: "en-GB"
+bibliography: "references.bib"
+
+front_matter:
+  - "chapters/00-front-matter.md"
+
+chapters:
+  - "chapters/01-monolith-to-microservices.md"
+
+appendices:
