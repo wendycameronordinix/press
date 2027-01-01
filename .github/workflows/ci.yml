@@ -29,6 +29,9 @@ jobs:
             texlive-latex-recommended \
             texlive-latex-extra \
             texlive-fonts-recommended \
+            lmodern \
+            fonts-liberation \
+            fonts-dejavu \
             librsvg2-bin \
             ffmpeg \
             default-jre-headless
