@@ -31,15 +31,7 @@ jobs:
             texlive-fonts-recommended \
             librsvg2-bin \
             ffmpeg \
-            default-jre-headless \
-            unzip
-
-      - name: Install EPUBCheck 5.4.0
-        run: |
-          curl -fsSL https://github.com -o /tmp/epubcheck.zip
-          sudo unzip -q /tmp/epubcheck.zip -d /opt/
-          printf '#!/usr/bin/env bash\nexec java -jar /opt/epubcheck-5.4.0/epubcheck.jar "$@"\n' | sudo tee /usr/local/bin/epubcheck >/dev/null
-          sudo chmod +x /usr/local/bin/epubcheck
+            default-jre-headless
 
       - name: Install Python dev tools
         run: pip install -e ".[dev]"
