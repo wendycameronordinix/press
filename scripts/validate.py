@@ -43,12 +43,12 @@ def main() -> None:
 
     book = load_book(args.book_dir)
     press_root = Path(__file__).resolve().parents[1]
-    covers_script = press_root / "scripts" / "validate-covers.py"
+    covers_script = press_root / "scripts" / "validate_covers.py"
 
     errors = 0
     warnings = 0
 
-    # 1. Verify cover files exist and pass validate-covers.py
+    # 1. Verify cover files exist and pass validate_covers.py
     for variant in ("portrait", "square"):
         cov_path = book.covers[variant]
         if not cov_path.exists():

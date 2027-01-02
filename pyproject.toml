@@ -15,6 +15,7 @@ audio = [
     "openai>=1.50.0",
 ]
 dev = [
+    "epubcheck>=5.4.0",
     "flake8>=7.0.0",
     "flake8-pyproject>=1.2.3",
     "pytest>=8.0.0",
@@ -28,7 +29,10 @@ extend-ignore = ["E203", "W503"]
 [tool.pytest.ini_options]
 pythonpath = ["scripts"]
 testpaths = ["tests"]
+python_files = ["test_*.py", "test-*.py", "*_test.py", "*-test.py"]
 addopts = "-v"
 
 [tool.setuptools]
 py-modules = []
+
+
