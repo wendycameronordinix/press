@@ -24,9 +24,45 @@ INLINE_CITE_RE = re.compile(r"(?<![\w.])@[a-zA-Z0-9_:-]+")
 ATTR_BLOCK_RE = re.compile(r"\{[.#][^}]+\}")
 EMOJI_RE = re.compile(r"[✅❌⚠🔑📝📎🚀🎯]")
 AUDIO_EXTS = (".wav", ".flac", ".m4a", ".mp3", ".aiff")
-KOKORO_RELEASE_BASE = (
-    "https://github.com"
-)
+
+KOKORO_MIRRORS = {
+    "kokoro-v1.0.onnx": [
+        "https://github.com",
+        "https://huggingface.co",
+    ],
+    "voices-v1.0.bin": [
+        "https://github.com",
+        "https://huggingface.co",
+    ],
+}
+
+
+def ensure_kokoro_models() -> tuple[Path, Path]:
+    cache_dir = Path.home() / ".cache" / "ordinix-press" / "kokoro"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    model_path = cache_dir / "kokoro-v1.0.onnx"
+    voices_path = cache_dir / "voices-v1.0.bin"
+
+    for fname, dest in (("kokoro-v1.0.onnx", model_path), ("voices-v1.0.bin", voices_path)):
+        if dest.exists() and dest.stat().st_size > 1_000_000:
+            continue
+        last_err: Exception | None = None
+        for url in KOKORO_MIRRORS[fname]:
+            try:
+                print(f"Downloading {fname} from {url}...", flush=True)
+                tmp_dest = dest.with_suffix(".tmp")
+                urllib.request.urlretrieve(url, tmp_dest)
+                if tmp_dest.stat().st_size < 1_000_000:
+                    raise RuntimeError(f"Downloaded {fname} is unexpectedly small")
+                tmp_dest.replace(dest)
+                last_err = None
+                break
+            except Exception as err:
+                last_err = err
+        if last_err is not None:
+            raise RuntimeError(f"Failed to download {fname} from all mirrors") from last_err
+
+    return model_path, voices_path
 
 
 def run_validation(press_root: Path, book_dir: Path) -> None:
@@ -96,20 +132,6 @@ def chunk_paragraphs(text: str, max_chars: int = 3500) -> list[str]:
     if current:
         chunks.append("\n\n".join(current))
     return chunks
-
-
-def ensure_kokoro_models() -> tuple[Path, Path]:
-    cache_dir = Path.home() / ".cache" / "ordinix-press" / "kokoro"
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    model_path = cache_dir / "kokoro-v1.0.onnx"
-    voices_path = cache_dir / "voices-v1.0.bin"
-
-    for fname, dest in (("kokoro-v1.0.onnx", model_path), ("voices-v1.0.bin", voices_path)):
-        if not dest.exists():
-            url = f"{KOKORO_RELEASE_BASE}/{fname}"
-            print(f"Downloading {fname} to {cache_dir}...")
-            urllib.request.urlretrieve(url, dest)
-    return model_path, voices_path
 
 
 def find_recorded_track(narration_dir: Path, idx: int, stem: str) -> Path:
