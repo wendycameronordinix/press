@@ -1,4 +1,4 @@
-% themes/print.tex — Print & PDF styling for Ordinix Press (XeLaTeX)
+% themes/ordinix-press/print.tex — Print & PDF styling for Ordinix Press (XeLaTeX)
 \usepackage{fontspec}
 \usepackage{xcolor}
 \usepackage{graphicx}
@@ -13,16 +13,68 @@
 \usepackage{microtype}
 \usepackage{enumitem}
 \usepackage{tabularray}
+\usepackage{etoolbox}
 
-\definecolor{OrdinixRowAlt}{HTML}{F1F5F9}
-\definecolor{OrdinixHeaderBg}{HTML}{E2E8F0}
-
-\setlist{itemsep=4pt, topsep=6pt}
+\setlength{\headheight}{22pt}
+\setlength{\footskip}{28pt}
 
 % Brand palette
 \definecolor{OrdinixNavy}{HTML}{0F172A}
 \definecolor{OrdinixAccent}{HTML}{0284C7}
 \definecolor{OrdinixMuted}{HTML}{475569}
+\definecolor{OrdinixSlate}{HTML}{475569}
+\definecolor{OrdinixRowAlt}{HTML}{F1F5F9}
+\definecolor{OrdinixHeaderBg}{HTML}{E2E8F0}
+
+\setlist{itemsep=4pt, topsep=6pt}
+
+% Front matter: no header, no header rule, footer only
+\fancypagestyle{ordinixfront}{
+  \fancyhf{}
+  \fancyfoot[L]{\small\color{OrdinixSlate}\itshape Evolve or Die}
+  \fancyfoot[C]{\footnotesize\bfseries\color{OrdinixNavy}\thepage}
+  \fancyfoot[R]{\raisebox{-0.25\height}{\includegraphics[height=13pt]{ordinix-logo.png}}\hspace{5pt}\small\bfseries\color{OrdinixNavy}Ordinix Press}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{OrdinixAccent}\leaders\hrule height \footrulewidth\hfill}}
+}
+
+% Main body pages
+\fancypagestyle{ordinixbody}{
+  \fancyhf{}
+  \fancyhead[L]{\small\color{OrdinixMuted}\nouppercase{\leftmark}}
+  \renewcommand{\headrulewidth}{0.4pt}
+  \renewcommand{\headrule}{\hbox to\headwidth{\color{OrdinixAccent}\leaders\hrule height \headrulewidth\hfill}}
+  \fancyfoot[L]{\small\color{OrdinixSlate}\itshape Evolve or Die}
+  \fancyfoot[C]{\footnotesize\bfseries\color{OrdinixNavy}\thepage}
+  \fancyfoot[R]{\raisebox{-0.25\height}{\includegraphics[height=13pt]{ordinix-logo.png}}\hspace{5pt}\small\bfseries\color{OrdinixNavy}Ordinix Press}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{OrdinixAccent}\leaders\hrule height \footrulewidth\hfill}}
+}
+
+% Chapter opening pages: header only in main matter, blank in front matter
+\makeatletter
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \if@mainmatter
+    \fancyhead[L]{\small\color{OrdinixMuted}\nouppercase{\leftmark}}
+    \renewcommand{\headrulewidth}{0.4pt}
+    \renewcommand{\headrule}{\hbox to\headwidth{\color{OrdinixAccent}\leaders\hrule height \headrulewidth\hfill}}
+  \else
+    \renewcommand{\headrulewidth}{0pt}
+  \fi
+  \fancyfoot[L]{\small\color{OrdinixSlate}\itshape Evolve or Die}
+  \fancyfoot[C]{\footnotesize\bfseries\color{OrdinixNavy}\thepage}
+  \fancyfoot[R]{\raisebox{-0.25\height}{\includegraphics[height=13pt]{ordinix-logo.png}}\hspace{5pt}\small\bfseries\color{OrdinixNavy}Ordinix Press}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{OrdinixAccent}\leaders\hrule height \footrulewidth\hfill}}
+}
+\makeatother
+
+% Automatic switching: no manual block needed in any book
+\pagestyle{ordinixfront}
+\appto\frontmatter{\pagestyle{ordinixfront}}
+\appto\mainmatter{\pagestyle{ordinixbody}}
 
 % Keep diagrams anchored near their referencing paragraphs instead of drifting pages away
 \floatplacement{figure}{H}
@@ -40,26 +92,18 @@
 \setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
 
 % Chapter & section heading styling
-\titleformat{\chapter}[display]
-  {\normalfont\huge\bfseries\color{OrdinixNavy}}
-  {\chaptertitlename\ \thechapter\\[-10pt]\textcolor{OrdinixAccent}{\titlerule[1.5pt]}}{-24pt}{\Huge}
+\titleformat{\chapter}[block]
+  {\normalfont\bfseries\color{OrdinixNavy}}
+  {\huge\chaptertitlename\ \thechapter\\[-12pt]\textcolor{OrdinixAccent}{\rule{\linewidth}{1.5pt}}\\}
+  {-12pt}
+  {\Huge}
+
+\titleformat{name=\chapter,numberless}[block]
+  {\normalfont\Huge\bfseries\color{OrdinixNavy}}
+  {}
+  {0pt}
+  {}
 \titlespacing*{\chapter}{0pt}{10pt}{24pt}
-
-% Clean running headers and footers
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[LE,RO]{\small\color{OrdinixMuted}\thepage}
-\fancyhead[RE]{\small\color{OrdinixMuted}\nouppercase{\leftmark}}
-\fancyhead[LO]{\small\color{OrdinixMuted}\nouppercase{\rightmark}}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{OrdinixMuted!30}\leaders\hrule height \headrulewidth\hfill}}
-
-% Suppress header on chapter opening pages
-\fancypagestyle{plain}{
-  \fancyhf{}
-  \fancyfoot[C]{\small\color{OrdinixMuted}\thepage}
-  \renewcommand{\headrulewidth}{0pt}
-}
 
 % Clickable links & citations without harsh boxes
 \AtBeginDocument{
@@ -85,6 +129,6 @@
     }%
     \mbox{}~
   \end{titlepage}
+  \pagestyle{ordinixfront}%
   \clearpage
 }
-

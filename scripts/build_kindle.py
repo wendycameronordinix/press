@@ -12,6 +12,7 @@ import zipfile
 from pathlib import Path
 
 from lib.book import BookProject, load_book
+from lib.epub_postprocess import fix_copyright_order
 
 MAX_IMAGE_PX = 1400
 GITHUB_MAX_BYTES = 100 * 1024 * 1024  # 100 MB vault cap
@@ -152,6 +153,17 @@ def assemble_kindle_markdown(book: BookProject, converted_svgs: set[str]) -> Pat
 
     parts: list[str] = []
 
+    # Copyright heading (hidden in CSS)
+    # Front matter starts with <section class="copyright"> before any H1.
+    # Without an explicit heading, Pandoc's EPUB writer invents one from
+    # the book title metadata, duplicating the title page above copyright.
+    # Injecting a hidden, unlisted Copyright heading gives that preamble
+    # its own chapter file, so the block can sit at the bottom like print.
+    if book.front_matter:
+        first_fm = book.front_matter[0].read_text(encoding="utf-8")
+        if '<section class="copyright">' in first_fm:
+            parts.append("# Copyright {.unnumbered .unlisted}\n")
+
     for fm_path in book.front_matter:
         raw_fm = _rewrite_svg_links(fm_path.read_text(encoding="utf-8").strip(), converted_svgs)
         parts.append(_mark_unnumbered_h1(raw_fm) + "\n")
@@ -217,7 +229,7 @@ def run_epubcheck(epub_path: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build KDP-compliant Kindle EPUB3 via Pandoc")
     parser.add_argument("--book-dir", default="demo", help="Path to the target book directory")
-    parser.add_argument("--skip-validate", action="store_true", help="Skip running validate.py first")
+    parser.add_argument("--skip-validate", action="store_true", help="Skip running validation first")
     args = parser.parse_args()
 
     press_root = Path(__file__).resolve().parents[1]
@@ -299,6 +311,7 @@ def main() -> None:
     print(f"Building Kindle EPUB3 -> {output_epub}...")
     subprocess.run(pandoc_cmd, check=True, env=env)
     strip_deprecated_roles(output_epub)
+    fix_copyright_order(output_epub)
 
     size_bytes = output_epub.stat().st_size
     print(f"Kindle build complete: {output_epub} ({size_bytes / (1024 * 1024):.2f} MB)")

@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from lib.book import BookProject, load_book
+from lib.epub_postprocess import fix_copyright_order
 
 
 def run_validation(press_root: Path, book_dir: Path) -> None:
@@ -83,6 +84,17 @@ def assemble_epub_markdown(book: BookProject) -> Path:
     assembled_path = build_tmp / f"{book.slug}-epub.md"
 
     parts: list[str] = []
+
+    # 0. Copyright heading (hidden in CSS)
+    # Front matter starts with <section class="copyright"> before any H1.
+    # Without an explicit heading, Pandoc's EPUB writer invents one from
+    # the book title metadata, duplicating the title page above copyright.
+    # Injecting a hidden, unlisted Copyright heading gives that preamble
+    # its own chapter file, so the block can sit at the bottom like print.
+    if book.front_matter:
+        first_fm = book.front_matter[0].read_text(encoding="utf-8")
+        if '<section class="copyright">' in first_fm:
+            parts.append("# Copyright {.unnumbered .unlisted}\n")
 
     # 1. Front matter (unnumbered so Preface/About don't become Chapter 1)
     for fm_path in book.front_matter:
@@ -194,6 +206,7 @@ def main() -> None:
 
     print(f"Building EPUB3 -> {output_epub}...")
     subprocess.run(pandoc_cmd, check=True)
+    fix_copyright_order(output_epub)
     print(f"EPUB build complete: {output_epub}")
 
 

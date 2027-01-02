@@ -233,9 +233,11 @@ def main() -> None:
         run_validation(press_root, book.book_dir)
 
     print_tex = resolve_theme_asset(book, "print.tex")
+    selected_theme_dir = print_tex.parent
     csl_file = resolve_theme_asset(book, "harvard.csl")
     lua_filter = resolve_theme_asset(book, "chapter-refs.lua")
     icons_filter = resolve_theme_asset(book, "icons.lua")
+    copyright_filter = resolve_theme_asset(book, "copyright.lua")
 
     normalized_cover = book.out_dir / "ebook" / "cover-vertical.jpg"
     cover_path = normalized_cover if normalized_cover.exists() else book.covers["portrait"]
@@ -246,6 +248,7 @@ def main() -> None:
     output_pdf = book.out_dir / f"{book.slug}.pdf"
 
     resource_paths = ":".join([
+        str(selected_theme_dir),
         str(book.book_dir),
         str(book.book_dir / "chapters"),
         str(book.book_dir / "assets"),
@@ -258,7 +261,7 @@ def main() -> None:
         "-o",
         str(generated_tex),
         "--standalone",
-        "--from=markdown+tex_math_dollars+raw_tex+lists_without_preceding_blankline",
+        "--from=" + "markdown" + "+tex_math_dollars" + "+raw_tex" + "+lists_without_preceding_blankline",
         "--to=latex",
         "--number-sections",
         f"--resource-path={resource_paths}",
@@ -292,6 +295,9 @@ def main() -> None:
 
     if icons_filter.exists():
         pandoc_cmd.extend([f"--lua-filter={icons_filter}"])
+
+    if copyright_filter.exists():
+        pandoc_cmd.extend([f"--lua-filter={copyright_filter}"])
 
     print(f"Generating LaTeX -> {generated_tex}...")
     pandoc_env = os.environ.copy()

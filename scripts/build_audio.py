@@ -352,6 +352,9 @@ def main() -> None:
         action="store_true",
         help="Write clean teleprompter scripts to dist/<slug>/scripts/ and exit",
     )
+    parser.add_argument(
+        "--force", action="store_true", help="Re-synthesize all chapters instead of using cached WAVs"
+    )
     parser.add_argument("--skip-validate", action="store_true", help="Skip running validate.py first")
     args = parser.parse_args()
 
@@ -392,11 +395,11 @@ def main() -> None:
         return
 
     build_wav_dir = book.out_dir / ".build" / "audio-wav"
+    build_wav_dir.mkdir(parents=True, exist_ok=True)
     mp3_dir = book.out_dir / "audio"
-    for d in (build_wav_dir, mp3_dir):
-        if d.exists():
-            shutil.rmtree(d)
-        d.mkdir(parents=True, exist_ok=True)
+    if mp3_dir.exists():
+        shutil.rmtree(mp3_dir)
+    mp3_dir.mkdir(parents=True, exist_ok=True)
 
     normalized_cover = book.out_dir / "audiobook" / "cover-square.jpg"
     cover_path = normalized_cover if normalized_cover.exists() else book.covers["square"]
@@ -418,17 +421,28 @@ def main() -> None:
         if not spoken:
             continue
         chap_title = spoken.splitlines()[0].rstrip(".")
-        wav_path = build_wav_dir / f"{idx:02d}-{md_path.stem}.wav"
+        wav_path = build_wav_dir / f"{idx:02d}-{md_path.stem}-{args.engine}-{voice}.wav"
         mp3_path = mp3_dir / f"{idx:02d}-{md_path.stem}.mp3"
 
-        print(f"[{idx:02d}/{len(sections):02d}] ({args.engine}:{voice}) {chap_title}...")
-        synth.render_wav(spoken, wav_path, idx=idx, stem=md_path.stem)
+        is_cached = (
+            not args.force
+            and wav_path.exists()
+            and wav_path.stat().st_mtime >= md_path.stat().st_mtime
+        )
+        if is_cached:
+            print(f"[{idx:02d}/{len(sections):02d}] (cached) {chap_title}", flush=True)
+        else:
+            print(f"[{idx:02d}/{len(sections):02d}] ({args.engine}:{voice}) {chap_title}...", flush=True)
+            tmp_wav = wav_path.with_suffix(".tmp.wav")
+            synth.render_wav(spoken, tmp_wav, idx=idx, stem=md_path.stem)
+            tmp_wav.replace(wav_path)
+
         encode_mp3_track(wav_path, mp3_path, chap_title, author, album_title, idx, cover_path)
         wav_tracks.append((chap_title, wav_path))
         mp3_files.append(mp3_path)
 
     m4b_path = book.out_dir / f"{book.slug}.m4b"
-    print(f"Packaging chapterized M4B -> {m4b_path.name}...")
+    print(f"Packaging chapterized M4B -> {m4b_path.name}...", flush=True)
     build_m4b(wav_tracks, m4b_path, album_title, author, cover_path)
 
     zip_path = book.out_dir / f"{book.slug}-audiobook-mp3.zip"

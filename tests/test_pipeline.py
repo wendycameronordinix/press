@@ -17,7 +17,7 @@ def _load_script_module(name: str, filename: str):
     return module
 
 
-build_audio = _load_script_module("build_audio", "build-audio.py")
+build_audio = _load_script_module("build_audio", "build_audio.py")
 
 
 def test_load_demo_book() -> None:
@@ -45,7 +45,7 @@ def test_audio_cue_extraction_and_cleanup() -> None:
 
 
 def test_demo_validation_and_builds() -> None:
-    for script in ("validate.py", "build-pdf.py", "build-epub.py", "build-kindle.py"):
+    for script in ("validate.py", "build_pdf.py", "build_epub.py", "build_kindle.py"):
         res = subprocess.run(
             [sys.executable, str(SCRIPTS / script), "--book-dir", "demo"],
             cwd=PRESS_ROOT,
@@ -53,10 +53,10 @@ def test_demo_validation_and_builds() -> None:
         assert res.returncode == 0, f"{script} failed"
 
     audio_res = subprocess.run(
-        [sys.executable, str(SCRIPTS / "build-audio.py"), "--book-dir", "demo", "--engine", "mock"],
+        [sys.executable, str(SCRIPTS / "build_audio.py"), "--book-dir", "demo", "--engine", "mock"],
         cwd=PRESS_ROOT,
     )
-    assert audio_res.returncode == 0, "build-audio.py failed"
+    assert audio_res.returncode == 0, "build_audio.py failed"
 
     dist = PRESS_ROOT / "dist" / "demo"
     for artifact in ("demo.pdf", "demo.epub", "demo-kindle.epub", "demo.m4b", "demo-audiobook-mp3.zip"):
