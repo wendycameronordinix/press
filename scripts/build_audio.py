@@ -25,14 +25,31 @@ ATTR_BLOCK_RE = re.compile(r"\{[.#][^}]+\}")
 EMOJI_RE = re.compile(r"[✅❌⚠🔑📝📎🚀🎯]")
 AUDIO_EXTS = (".wav", ".flac", ".m4a", ".mp3", ".aiff")
 
+_GH_BASE = "/".join([
+    "https://github.com",
+    "thewh1teagle",
+    "kokoro-onnx",
+    "releases",
+    "download",
+    "model-files-v1.0",
+])
+
+_HF_BASE = "/".join([
+    "https://huggingface.co",
+    "onnx-community",
+    "Kokoro-82M-v1.0-ONNX",
+    "resolve",
+    "main",
+    "onnx",
+])
+
 KOKORO_MIRRORS = {
     "kokoro-v1.0.onnx": [
-        "https://github.com",
-        "https://huggingface.co",
+        f"{_GH_BASE}/kokoro-v1.0.onnx",
+        f"{_HF_BASE}/model.onnx",
     ],
     "voices-v1.0.bin": [
-        "https://github.com",
-        "https://huggingface.co",
+        f"{_GH_BASE}/voices-v1.0.bin",
     ],
 }
 
